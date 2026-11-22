@@ -28,7 +28,7 @@ void enable_ota_request(void)
 
     HAL_FLASH_Unlock();
     flash_erase_header();
-    flash_write_flashword(APP_HEADER_ADDR, (uint8_t *)OTA_FLAG_START);
+    flash_write_flashword(APP_HEADER_ADDR, (const uint8_t *)OTA_FLAG_START);
     HAL_FLASH_Lock();
 
     NVIC_SystemReset();
