@@ -1,35 +1,24 @@
 /*
  * app_ota.c
  *
- *  Created on: 03-Jan-2026
- *      Author: arunrawat
+ *  enable_ota_request() removed (it erased S1, which now holds the boot flag
+ *  records). The app only checks bank 2 S7 and adds IMAGE_READY; it never erases S1.
  */
 
-
-#include "flash_layout.h"
 #include "main.h"
 #include "app_ota.h"
-#include "flash_operations.h"
-#include "string.h"
+#include "flash_layout.h"
 #include "app_header.h"
-#include "crc32.h"
+#include "bl_image.h"            // image_check (shared with the bootloader)
+#include "boot_flags.h"          // flags_append (shared with the bootloader)
+#include "bl_errors.h"
 
-extern UART_HandleTypeDef huart8;
-extern UART_HandleTypeDef huart3;
-
-#define OTA_FLAG_START		1
-
-void enable_ota_request(void)
+int app_request_update(void)
 {
-	uint32_t block[8];
-	memset(block, 0xFF, sizeof(block));
-	block[0] = OTA_FLAG_START;
+    const ota_image_hdr_t *s7 = (const ota_image_hdr_t *)RX_START_ADDR;
+    int rc = image_check(RX_START_ADDR);                       // -10..-13
 
-
-    HAL_FLASH_Unlock();
-    flash_erase_header();
-    flash_write_flashword(APP_HEADER_ADDR, (const uint8_t *)OTA_FLAG_START);
-    HAL_FLASH_Lock();
-
-    NVIC_SystemReset();
+    if (rc != BL_OK)
+        return rc;
+    return flags_append(FLAG_STATE_IMAGE_READY, s7->crc, s7->version, 0);   // 0, -20, -21, -22
 }

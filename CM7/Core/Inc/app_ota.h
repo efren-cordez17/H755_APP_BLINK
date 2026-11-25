@@ -1,23 +1,18 @@
 /*
  * app_ota.h
  *
- *  Created on: 03-Jan-2026
- *      Author: arunrawat
+ *  the app's side of an update. The app checks the image in bank 2 S7 and
+ *  adds an IMAGE_READY record; the bootloader does everything else at the next reset.
  */
 
 #ifndef INC_APP_OTA_H_
 #define INC_APP_OTA_H_
 
 #define APP_MAGIC	0xABCDEFAB
-/*
-typedef struct
-{
-    uint32_t magic;        // OTA image magic
-    uint32_t image_size;   // Application binary size ONLY
-    uint32_t crc;          // CRC32 of application binary ONLY
-    uint32_t version;      // Firmware version
-} ota_image_hdr_t;
-*/
-void enable_ota_request(void);
+
+/* Checks the image in bank 2 S7 (same check as the bootloader's step A, without the
+   vector check) and adds IMAGE_READY with its CRC and version. Never erases anything.
+   0 = recorded: reset to install. -10..-13 image check failed, -20..-22 flag log. */
+int app_request_update(void);
 
 #endif /* INC_APP_OTA_H_ */

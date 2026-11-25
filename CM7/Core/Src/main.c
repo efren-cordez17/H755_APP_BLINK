@@ -25,6 +25,7 @@
 #include "flash_layout.h"
 #include "app_header.h"
 #include "app_ota.h"
+#include "bl_log.h"          /* shared with the bootloader: bl_print, bl_logf, bl_err_text */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -34,6 +35,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define APP_VERSION        1      /* v1: 1 and 500 ms.  v2: 2 and 100 ms (step 9.6) */
+#define APP_LED_DELAY_MS   500
 
 /* DUAL_CORE_BOOT_SYNC_SEQUENCE: Define for dual core boot synchronization    */
 /*                             demonstration code based on hardware semaphore */
@@ -74,17 +77,7 @@ static void MX_USART3_UART_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-static void bl_print(const char *msg)
-{
-    uint16_t len = (uint16_t)strlen(msg);
 
-    HAL_UART_Transmit(&huart8, (uint8_t *)msg, len, 200);    /* direct log, 9600 baud */
-    HAL_UART_Transmit(&huart3, (uint8_t *)msg, len, 200);    /* to the SMCU, 115200 baud */
-    HAL_UART_Transmit(&huart3, (uint8_t *)"^^", 2, 50);
-}
-
-extern volatile uint8_t ota_active;
-uint8_t ota_begin = 0;
 /* USER CODE END 0 */
 
 /**
@@ -157,9 +150,8 @@ Error_Handler();
   MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
 
-  //int version = ((app_header_t*)APP_HEADER_ADDR)->version;
-  bl_print("Inside Application.. VERSION 2\r\n");
-  bl_print("Testing.. LED delay 100\r\n");
+  bl_logf("Inside Application.. VERSION %d, LED delay %d ms, header v%lu\r\n", APP_VERSION, APP_LED_DELAY_MS,
+          (unsigned long)((const app_header_t *)APP_HEADER_ADDR)->version);
 
   /* USER CODE END 2 */
 
@@ -171,16 +163,23 @@ Error_Handler();
 
     /* USER CODE BEGIN 3 */
 
-	    HAL_GPIO_TogglePin(M7_STAT_GPIO_Port, M7_STAT_Pin);   // F411: green LED LD2 //
-		HAL_Delay(100);                               // blink period: the value you change in Section 4.4  //
+	  HAL_GPIO_TogglePin(M7_STAT_GPIO_Port, M7_STAT_Pin);
+	      HAL_Delay(APP_LED_DELAY_MS);
 
-//	    uint8_t c;
-//		if (HAL_UART_Receive(&huart8, &c, 1, 5) == HAL_OK)
-//			// HAL_UART_Receive(&huart3, &c, 1, 5) == HAL_OK) && c == 'O')
-//			 enable_ota_request();
-
-
-  }
+	      /* 'O' on USART3: ask the bootloader to install the image in bank 2 S7 */
+	      uint8_t c;
+	      if (HAL_UART_Receive(&huart3, &c, 1, 5) == HAL_OK && c == 'O')
+	      {
+	          int rc = app_request_update();
+	          if (rc == 0)
+	          {
+	              bl_print("IMAGE_READY set, resetting\r\n");
+	              HAL_Delay(50);
+	              NVIC_SystemReset();
+	          }
+	          bl_logf("Update refused: %d %s\r\n", rc, bl_err_text(rc));
+	      }
+	    }
   /* USER CODE END 3 */
 }
 
