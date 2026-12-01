@@ -21,6 +21,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "debug_log.h"
+#include "flash_layout.h"
+
 #include "string.h"
 #include "flash_layout.h"
 #include "app_header.h"
@@ -34,6 +37,9 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define APP_LED_PORT             GPIOC
+#define APP_LED_PIN              GPIO_PIN_13
+#define APP_BLINK_HALF_PERIOD_MS 500U
 
 /* DUAL_CORE_BOOT_SYNC_SEQUENCE: Define for dual core boot synchronization    */
 /*                             demonstration code based on hardware semaphore */
@@ -55,7 +61,6 @@
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
-
 UART_HandleTypeDef huart8;
 UART_HandleTypeDef huart3;
 
@@ -69,7 +74,7 @@ static void MX_GPIO_Init(void);
 static void MX_UART8_Init(void);
 static void MX_USART3_UART_Init(void);
 /* USER CODE BEGIN PFP */
-
+static void Use_App_Vector_Table(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -120,8 +125,7 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-  SCB->VTOR = APP_START_ADDR;
-  __enable_irq();
+  Use_App_Vector_Table();
 
   /* USER CODE END Init */
 
@@ -155,24 +159,22 @@ Error_Handler();
   MX_GPIO_Init();
   MX_UART8_Init();
   MX_USART3_UART_Init();
+
   /* USER CODE BEGIN 2 */
-
+  Write_Log_Line("Application running");
   //int version = ((app_header_t*)APP_HEADER_ADDR)->version;
-  bl_print("Inside Application.. VERSION 2\r\n");
-  bl_print("Testing.. LED delay 100\r\n");
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    /* USER CODE END WHILE */
+  /* USER CODE END WHILE */
 
-    /* USER CODE BEGIN 3 */
+  /* USER CODE BEGIN 3 */
 
-	    HAL_GPIO_TogglePin(M7_STAT_GPIO_Port, M7_STAT_Pin);   // F411: green LED LD2 //
-		HAL_Delay(100);                               // blink period: the value you change in Section 4.4  //
+	    HAL_GPIO_TogglePin(APP_LED_PORT, APP_LED_PIN);   // F411: green LED LD2 //
+		HAL_Delay(APP_BLINK_HALF_PERIOD_MS);                               // blink period: the value you change in Section 4.4  //
 
 //	    uint8_t c;
 //		if (HAL_UART_Receive(&huart8, &c, 1, 5) == HAL_OK)
@@ -365,7 +367,11 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+static void Use_App_Vector_Table(void)
+{
+	SCB->VTOR = APP_ADDRESS;   //VTOR: where CPU looks up interrupt handlers
+	__enable_irq();            //bootloader left interrupt masked
+}
 /* USER CODE END 4 */
 
 /**
