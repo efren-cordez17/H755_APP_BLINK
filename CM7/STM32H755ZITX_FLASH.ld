@@ -44,7 +44,8 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 /* Memories definition */
 MEMORY
 {
-  RAM_D1 (xrw)   : ORIGIN = 0x24000000, LENGTH =  512K
+  RAM_D1 (xrw)   : ORIGIN = 0x24000000, LENGTH = 512K
+  HEADER (r)     : ORIGIN = 0x08020000, LENGTH = 128K	 /* header's own sector */
   FLASH   (rx)   : ORIGIN = 0x08040000, LENGTH = 256K    /* Memory is divided. Actual start is 0x08000000 and actual length is 2048K */
   DTCMRAM (xrw)  : ORIGIN = 0x20000000, LENGTH = 128K
   RAM_D2 (xrw)   : ORIGIN = 0x30000000, LENGTH = 288K
@@ -55,6 +56,12 @@ MEMORY
 /* Sections */
 SECTIONS
 {
+  .header :
+  {
+  	KEEP(*(.header))
+  } >HEADER
+  
+
   /* The startup code into "FLASH" Rom type memory */
   .isr_vector :
   {

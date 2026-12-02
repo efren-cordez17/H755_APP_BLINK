@@ -8,7 +8,7 @@
 #ifndef INC_APP_OTA_H_
 #define INC_APP_OTA_H_
 
-#define APP_MAGIC	0xABCDEFAB
+#define APP_MAGIC_NUMBER	0xABCDEFAB
 /*
 typedef struct
 {
