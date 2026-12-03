@@ -28,7 +28,7 @@
 #include "string.h"
 #include "flash_layout.h"
 #include "app_header.h"
-#include "app_ota.h"
+#include "app_ota_request.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
