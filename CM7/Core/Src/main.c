@@ -162,7 +162,7 @@ Error_Handler();
   MX_USART3_UART_Init();
 
   /* USER CODE BEGIN 2 */
-  Write_Log_Line("Application running");
+  Write_Log_Line("Application running\r\n");
   //int version = ((app_header_t*)APP_HEADER_ADDR)->version;
   /* USER CODE END 2 */
 
