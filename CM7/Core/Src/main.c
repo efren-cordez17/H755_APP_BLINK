@@ -19,12 +19,12 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 
+
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <stdbool.h>
 #include "debug_log.h"
-
-
 #include "string.h"
 #include "flash_layout.h"
 #include "app_header.h"
@@ -38,9 +38,11 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define APP_LED_PORT             GPIOC
-#define APP_LED_PIN              GPIO_PIN_13
-#define APP_BLINK_HALF_PERIOD_MS 500U
+#define APP_LED_PORT                GPIOC
+#define APP_LED_PIN                 GPIO_PIN_13
+#define APP_BLINK_HALF_PERIOD_MS    50U
+#define APP_BLINK_QUARTER_PERIOD_MS 250U
+
 
 /* DUAL_CORE_BOOT_SYNC_SEQUENCE: Define for dual core boot synchronization    */
 /*                             demonstration code based on hardware semaphore */
@@ -80,14 +82,14 @@ static void Use_App_Vector_Table(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-static void bl_print(const char *msg)
-{
-    uint16_t len = (uint16_t)strlen(msg);
-
-    HAL_UART_Transmit(&huart8, (uint8_t *)msg, len, 200);    /* direct log, 9600 baud */
-    HAL_UART_Transmit(&huart3, (uint8_t *)msg, len, 200);    /* to the SMCU, 115200 baud */
-    HAL_UART_Transmit(&huart3, (uint8_t *)"^^", 2, 50);
-}
+//static void bl_print(const char *msg)
+//{
+//    uint16_t len = (uint16_t)strlen(msg);
+//
+//    HAL_UART_Transmit(&huart8, (uint8_t *)msg, len, 200);    /* direct log, 9600 baud */
+//    HAL_UART_Transmit(&huart3, (uint8_t *)msg, len, 200);    /* to the SMCU, 115200 baud */
+//    HAL_UART_Transmit(&huart3, (uint8_t *)"^^", 2, 50);
+//}
 
 extern volatile uint8_t ota_active;
 uint8_t ota_begin = 0;
@@ -126,8 +128,9 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-  Use_App_Vector_Table();
-
+  //Use_App_Vector_Table();
+  SCB->VTOR = APP_ADDRESS;   //VTOR: where CPU looks up interrupt handlers
+  __enable_irq();
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -162,7 +165,8 @@ Error_Handler();
   MX_USART3_UART_Init();
 
   /* USER CODE BEGIN 2 */
-  Write_Log_Line("Application running\r\n");
+  Write_Log_Line("RESET!!\r\nAdvanced Science and Technology Institute\r\nEmbedded Systems Group\r\n\r\n");
+  Write_Log_Line("Application running v0.1.1\r\n");
   //int version = ((app_header_t*)APP_HEADER_ADDR)->version;
   /* USER CODE END 2 */
 
